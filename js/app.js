@@ -55,8 +55,11 @@ function showHome(){
   document.getElementById('toolPage').style.display = 'none';
   document.getElementById('ad-top').style.display = '';
   currentSection = 'home';
+  document.getElementById('toolSearch').value = '';
+  renderToolsGrid(TOOLS);
   window.scrollTo({top:0,behavior:'smooth'});
-  history.pushState({home:true}, '', '#');
+  // Push home state
+  history.pushState({home: true}, '', '#');
 }
 
 function openTool(toolId){
@@ -71,7 +74,8 @@ function openTool(toolId){
   document.getElementById('toolContent').innerHTML = getToolUI(toolId);
   initTool(toolId);
   window.scrollTo({top:0,behavior:'smooth'});
-  history.pushState({tool:toolId}, '', '#'+toolId);
+  // Push state for back button
+  history.pushState({tool: toolId}, '', '#' + toolId);
 }
 
 function toggleNav(){
@@ -1056,16 +1060,39 @@ function convertUnit(){
 // ============================
 // INIT
 // ============================
-// Handle browser back/forward button
+// ===== BACK BUTTON HANDLER =====
 window.addEventListener('popstate', function(e){
   if(e.state && e.state.tool){
-    openTool(e.state.tool);
+    // Show the tool page
+    const tool = TOOLS.find(t => t.id === e.state.tool);
+    if(tool){
+      document.getElementById('hero').style.display = 'none';
+      document.getElementById('toolsSection').style.display = 'none';
+      document.getElementById('ad-top').style.display = 'none';
+      document.getElementById('toolPage').style.display = '';
+      document.getElementById('toolTitle').textContent = tool.icon + ' ' + tool.name;
+      document.getElementById('toolDesc').textContent = tool.desc;
+      document.getElementById('toolContent').innerHTML = getToolUI(e.state.tool);
+      initTool(e.state.tool);
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
   }else{
-    showHome();
+    // Show home page
+    document.getElementById('hero').style.display = '';
+    document.getElementById('toolsSection').style.display = '';
+    document.getElementById('toolPage').style.display = 'none';
+    document.getElementById('ad-top').style.display = '';
+    document.getElementById('toolSearch').value = '';
+    renderToolsGrid(TOOLS);
+    window.scrollTo({top:0,behavior:'smooth'});
   }
 });
 
-// Handle initial URL hash
+// ===== INITIAL LOAD =====
+// Push initial home state
+history.replaceState({home: true}, '', '#');
+
+// Check if URL has a tool hash
 if(window.location.hash && window.location.hash.length > 1){
   const toolId = window.location.hash.slice(1);
   const tool = TOOLS.find(t => t.id === toolId);
