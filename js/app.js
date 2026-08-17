@@ -56,6 +56,7 @@ function showHome(){
   document.getElementById('ad-top').style.display = '';
   currentSection = 'home';
   window.scrollTo({top:0,behavior:'smooth'});
+  history.pushState({home:true}, '', '#');
 }
 
 function openTool(toolId){
@@ -70,6 +71,7 @@ function openTool(toolId){
   document.getElementById('toolContent').innerHTML = getToolUI(toolId);
   initTool(toolId);
   window.scrollTo({top:0,behavior:'smooth'});
+  history.pushState({tool:toolId}, '', '#'+toolId);
 }
 
 function toggleNav(){
@@ -1054,6 +1056,22 @@ function convertUnit(){
 // ============================
 // INIT
 // ============================
+// Handle browser back/forward button
+window.addEventListener('popstate', function(e){
+  if(e.state && e.state.tool){
+    openTool(e.state.tool);
+  }else{
+    showHome();
+  }
+});
+
+// Handle initial URL hash
+if(window.location.hash && window.location.hash.length > 1){
+  const toolId = window.location.hash.slice(1);
+  const tool = TOOLS.find(t => t.id === toolId);
+  if(tool) openTool(toolId);
+}
+
 renderToolsGrid(TOOLS);
 generateQR();
 generateHashes();
